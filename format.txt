@@ -1,0 +1,557 @@
+
+ **Hardware Tools Website Structure**
+
+---
+
+## 👤 **User Side (Customer Facing Website)**
+
+This is where visitors browse, search, and purchase hardware tools.
+
+### 1. **Homepage (index.php)**
+
+* Show featured tools, categories, new arrivals, offers.
+* Quick links to shop sections.
+
+### 2. **Product Listing / Shop Page (products.php)**
+
+* Displays all products (with filters for category, brand, price, availability).
+* Add to Cart button.
+
+### 3. **Product Detail Page (product\_detail.php?id=)**
+
+* Full details of a selected product: images, price, description, stock status.
+* Add to Cart / Buy Now option.
+* Related products section.
+
+### 4. **Shopping Cart (cart.php)**
+
+* Shows all selected items.
+* Update quantities, remove items.
+* Checkout button.
+
+### 5. **Checkout Page (checkout.php)**
+
+* Collect shipping address, phone, and payment method.
+* Place order button.
+
+### 6. **User Authentication**
+
+* **Register (register.php)** → Create account.
+* **Login (login.php)** → Customer login.
+* **Profile (profile.php)** → Update details, view saved address.
+* **Logout (logout.php)**.
+
+### 7. **Order Management**
+
+* **My Orders (my\_orders.php)** → User can see all past & current orders.
+* **Order Details (order\_detail.php?id=)** → Track order status.
+
+### 8. **Search Page (search.php)**
+
+* Keyword search across tools.
+
+### 9. **Static Pages**
+
+* **About Us (about.php)**
+* **Contact Us (contact.php)** → With contact form.
+* **FAQs (faq.php)** / Return policy / Terms & conditions.
+
+---
+
+## 🛠️ **Admin Side (Backend Dashboard)**
+
+This is where you manage tools, categories, customers, and orders.
+
+### 1. **Admin Login (admin/login.php)**
+
+* Secure login for admins.
+
+### 2. **Admin Dashboard (admin/index.php)**
+
+* Overview: sales, orders, total users, stock status.
+
+### 3. **Product Management**
+
+* **Add Product (admin/add\_product.php)**
+* **View / Manage Products (admin/products.php)** → Edit, delete, update stock.
+* **Manage Categories (admin/categories.php)**.
+
+### 4. **Order Management (admin/orders.php)**
+
+* View all orders placed by users.
+* Change status (Pending → Processing → Shipped → Delivered → Cancelled).
+
+### 5. **User Management (admin/users.php)**
+
+* List of registered users.
+* Option to block or delete accounts.
+
+### 6. **Inventory / Stock Management**
+
+* Low stock alerts.
+* Update quantities.
+
+### 7. **Reports & Analytics**
+
+* Sales report (daily, weekly, monthly).
+* Best selling products.
+
+### 8. **Admin Settings (admin/settings.php)**
+
+* Change password.
+* Manage site content (logo, contact info, etc.).
+
+### 9. **Messages / Contact Queries (admin/messages.php)**
+
+* See messages sent by customers via Contact Us form.
+
+---
+
+# ✅ **Flow of the Website**
+
+1. **Users** → Browse products → Add to Cart → Checkout → Place Order.
+2. **System** → Stores order in MySQL → Sends notification.
+3. **Admin** → Logs in → Checks new orders → Updates status → Manages products.
+4. **User** → Can track their orders anytime.
+
+Perfect 👍
+If you’re building a **hardware tools website** with **Admin + User sides**, here’s a solid **MySQL database structure** that covers products, users, orders, payments, and admin management.
+
+---
+
+# 🗄️ **Database Structure for Hardware Tools Website**
+
+---
+
+## 1. **Users Table** (`users`)
+
+Stores customer details for login and profile.
+
+| Field       | Type                     | Notes                     |
+| ----------- | ------------------------ | ------------------------- |
+| user\_id    | INT (PK, AUTO)           | Primary key               |
+| name        | VARCHAR(100)             | Full name                 |
+| email       | VARCHAR(150)             | Unique                    |
+| password    | VARCHAR(255)             | Hashed                    |
+| phone       | VARCHAR(20)              |                           |
+| address     | TEXT                     | Shipping address          |
+| city        | VARCHAR(100)             |                           |
+| pincode     | VARCHAR(20)              |                           |
+| role        | ENUM('customer','admin') | Default: customer         |
+| status      | TINYINT(1)               | 1 = Active, 0 = Blocked   |
+| created\_at | TIMESTAMP                | Default current timestamp |
+
+---
+
+## 2. **Admin Table** (`admins`)
+
+(If you want a separate table for admins instead of role in `users`)
+
+| Field       | Type           | Notes       |
+| ----------- | -------------- | ----------- |
+| admin\_id   | INT (PK, AUTO) | Primary key |
+| username    | VARCHAR(100)   | Unique      |
+| password    | VARCHAR(255)   | Hashed      |
+| email       | VARCHAR(150)   |             |
+| created\_at | TIMESTAMP      |             |
+
+---
+
+## 3. **Categories Table** (`categories`)
+
+Organizes tools by type (Drills, Hammers, etc.).
+
+| Field          | Type           | Notes                |
+| -------------- | -------------- | -------------------- |
+| category\_id   | INT (PK, AUTO) |                      |
+| category\_name | VARCHAR(100)   |                      |
+| description    | TEXT           |                      |
+| status         | TINYINT(1)     | 1=Active, 0=Inactive |
+
+---
+
+## 4. **Products Table** (`products`)
+
+Main table for hardware tools.
+
+| Field        | Type                               | Notes                |
+| ------------ | ---------------------------------- | -------------------- |
+| product\_id  | INT (PK, AUTO)                     |                      |
+| category\_id | INT (FK → categories.category\_id) |                      |
+| name         | VARCHAR(150)                       |                      |
+| description  | TEXT                               |                      |
+| price        | DECIMAL(10,2)                      |                      |
+| stock        | INT                                | Current stock        |
+| image        | VARCHAR(255)                       | Product image path   |
+| status       | TINYINT(1)                         | 1=Active, 0=Inactive |
+| created\_at  | TIMESTAMP                          |                      |
+
+---
+
+## 5. **Cart Table** (`cart`)
+
+Stores items users add before checkout.
+
+| Field       | Type                            | Notes |
+| ----------- | ------------------------------- | ----- |
+| cart\_id    | INT (PK, AUTO)                  |       |
+| user\_id    | INT (FK → users.user\_id)       |       |
+| product\_id | INT (FK → products.product\_id) |       |
+| quantity    | INT                             |       |
+| created\_at | TIMESTAMP                       |       |
+
+---
+
+## 6. **Orders Table** (`orders`)
+
+Tracks user purchases.
+
+| Field           | Type                                                           | Notes            |
+| --------------- | -------------------------------------------------------------- | ---------------- |
+| order\_id       | INT (PK, AUTO)                                                 |                  |
+| user\_id        | INT (FK → users.user\_id)                                      |                  |
+| total\_amount   | DECIMAL(10,2)                                                  |                  |
+| order\_status   | ENUM('Pending','Processing','Shipped','Delivered','Cancelled') | Default: Pending |
+| payment\_status | ENUM('Pending','Paid','Failed')                                |                  |
+| created\_at     | TIMESTAMP                                                      |                  |
+
+---
+
+## 7. **Order Items Table** (`order_items`)
+
+Stores multiple products inside one order.
+
+| Field           | Type                            | Notes                     |
+| --------------- | ------------------------------- | ------------------------- |
+| order\_item\_id | INT (PK, AUTO)                  |                           |
+| order\_id       | INT (FK → orders.order\_id)     |                           |
+| product\_id     | INT (FK → products.product\_id) |                           |
+| quantity        | INT                             |                           |
+| price           | DECIMAL(10,2)                   | Snapshot of product price |
+
+---
+
+## 8. **Payments Table** (`payments`)
+
+Logs payment details.
+
+| Field           | Type                                                      | Notes    |
+| --------------- | --------------------------------------------------------- | -------- |
+| payment\_id     | INT (PK, AUTO)                                            |          |
+| order\_id       | INT (FK → orders.order\_id)                               |          |
+| payment\_method | ENUM('COD','Credit Card','Debit Card','UPI','NetBanking') |          |
+| transaction\_id | VARCHAR(100)                                              | Nullable |
+| amount          | DECIMAL(10,2)                                             |          |
+| payment\_status | ENUM('Pending','Success','Failed')                        |          |
+| created\_at     | TIMESTAMP                                                 |          |
+
+---
+
+## 9. **Contact Messages Table** (`messages`)
+
+Stores queries from Contact Us page.
+
+| Field       | Type           | Notes |
+| ----------- | -------------- | ----- |
+| message\_id | INT (PK, AUTO) |       |
+| name        | VARCHAR(100)   |       |
+| email       | VARCHAR(150)   |       |
+| phone       | VARCHAR(20)    |       |
+| message     | TEXT           |       |
+| created\_at | TIMESTAMP      |       |
+
+---
+
+## 10. **Site Settings Table** (`settings`)
+
+Optional, for dynamic content.
+
+| Field       | Type           | Notes                                 |
+| ----------- | -------------- | ------------------------------------- |
+| setting\_id | INT (PK, AUTO) |                                       |
+| key         | VARCHAR(100)   | e.g. site\_name, logo, contact\_email |
+| value       | TEXT           |                                       |
+
+---
+
+# 🔗 **Relationships**
+
+* `users (1) → orders (many)`
+* `orders (1) → order_items (many)`
+* `products (1) → order_items (many)`
+* `categories (1) → products (many)`
+* `orders (1) → payments (1..many)`
+
+---
+
+⚡ This structure gives you:
+✅ Multi-category hardware tools
+✅ User accounts + Admin management
+✅ Cart + Checkout + Orders + Payments
+✅ Contact & settings management
+
+
+│
+├── admin/                  # Admin Panel
+│   ├── index.php           # Admin Dashboard (overview)
+│   ├── login.php           # Admin Login
+│   ├── logout.php          # Admin Logout
+│   ├── products.php        # List/Manage Products
+│   ├── add_product.php     # Add New Product
+│   ├── edit_product.php    # Edit Product
+│   ├── categories.php      # Manage Categories
+│   ├── orders.php          # Manage Orders
+│   ├── order_detail.php    # View order items & status
+│   ├── users.php           # Manage Users
+│   ├── messages.php        # Contact form messages
+│   ├── reports.php         # Sales reports
+│   ├── settings.php        # Site settings
+│   └── includes/           # Reusable admin files
+│       ├── header.php
+│       ├── footer.php
+│       ├── sidebar.php
+│       └── navbar.php
+│
+├── user/                   # User/Customer Side
+│   ├── index.php           # Homepage
+│   ├── products.php        # Product Listing
+│   ├── product_detail.php  # Single Product Page
+│   ├── cart.php            # Shopping Cart
+│   ├── checkout.php        # Checkout Page
+│   ├── my_orders.php       # User Orders
+│   ├── order_detail.php    # View Order Details
+│   ├── profile.php         # User Profile
+│   ├── login.php           # User Login
+│   ├── register.php        # User Registration
+│   ├── logout.php          # User Logout
+│   ├── about.php           # About Us
+│   ├── contact.php         # Contact Us
+│   ├── faq.php             # FAQ / Help Page
+│   └── includes/           # Reusable user files
+│       ├── header.php
+│       ├── footer.php
+│       ├── navbar.php
+│       └── sidebar.php (optional)
+│
+├── assets/                 # Static Files
+│   ├── css/                # Stylesheets
+│   │   ├── style.css
+│   │   └── admin.css
+│   ├── js/                 # JavaScript files
+│   │   ├── main.js
+│   │   └── admin.js
+│   ├── images/             # Product & UI Images
+│   │   └── logo.png
+│   └── uploads/            # Uploaded product images
+│
+├── config/                 
+│   ├── db.php              # Database connection
+│   ├── functions.php       # Common functions
+│   └── auth.php            # Session/authentication helper
+│
+├── api/                    # AJAX or API Endpoints
+│   ├── add_to_cart.php
+│   ├── update_cart.php
+│   ├── place_order.php
+│   └── contact_submit.php
+│
+├── sql/                    # Database scripts
+│   └── hardware_tools.sql  # Database schema export
+│
+├── .htaccess               # URL rewriting/security
+├── README.md               # Project documentation
+└── index.php               # Default redirect (to user/index.php)
+
+
+
+---
+
+# 🗄️ **Page ↔ Table Mapping**
+
+---
+
+## 👤 **User Side**
+
+| Page                         | Purpose                                      | Tables Involved                                    |
+| ---------------------------- | -------------------------------------------- | -------------------------------------------------- |
+| **index.php**                | Homepage with featured products & categories | `products`, `categories`                           |
+| **products.php**             | Show all products with filters               | `products`, `categories`                           |
+| **product\_detail.php?id=**  | Show single product details                  | `products`, `categories`                           |
+| **cart.php**                 | Show user’s cart                             | `cart`, `products`, `users`                        |
+| **checkout.php**             | Checkout form & place order                  | `cart`, `orders`, `order_items`, `users`           |
+| **my\_orders.php**           | Show logged-in user’s past orders            | `orders`, `order_items`, `products`                |
+| **order\_detail.php?id=**    | Detailed view of an order                    | `orders`, `order_items`, `products`                |
+| **profile.php**              | User profile update                          | `users`                                            |
+| **login.php / register.php** | Authentication                               | `users`                                            |
+| **about.php / faq.php**      | Static content                               | (no DB, or `settings` if you want dynamic content) |
+| **contact.php**              | Contact form                                 | `messages`                                         |
+
+---
+
+## 🛠️ **Admin Side**
+
+| Page                                     | Purpose                                 | Tables Involved                              |
+| ---------------------------------------- | --------------------------------------- | -------------------------------------------- |
+| **index.php (Dashboard)**                | Overview: orders, sales, stock          | `orders`, `order_items`, `products`, `users` |
+| **login.php**                            | Admin login                             | `admins` (or `users` if using role)          |
+| **products.php**                         | List/manage products                    | `products`, `categories`                     |
+| **add\_product.php / edit\_product.php** | Add/update products                     | `products`, `categories`                     |
+| **categories.php**                       | Manage categories                       | `categories`                                 |
+| **orders.php**                           | List all orders                         | `orders`, `order_items`, `users`             |
+| **order\_detail.php?id=**                | View specific order + change status     | `orders`, `order_items`, `products`          |
+| **users.php**                            | List/manage users                       | `users`                                      |
+| **messages.php**                         | View customer queries                   | `messages`                                   |
+| **reports.php**                          | Sales/stock reports                     | `orders`, `order_items`, `products`          |
+| **settings.php**                         | Site-wide settings (logo, contact info) | `settings`                                   |
+
+---
+
+## 🔗 **Table Relationships in Practice**
+
+1. **User adds product to cart**
+   → Insert row in `cart (user_id, product_id, quantity)`
+
+2. **User checks out**
+   → Insert into `orders` (order info)
+   → Insert multiple `order_items` (products in that order)
+   → Clear user’s `cart`
+
+3. **Admin processes order**
+   → Updates `orders.order_status`
+
+4. **Payment completed**
+   → Insert into `payments (order_id, amount, status, transaction_id)`
+   → Update `orders.payment_status = Paid`
+
+5. **Reports**
+   → Fetch from `orders + order_items` (daily/weekly/monthly revenue, best products)
+
+---
+
+## ✅ Example Flow
+
+* **User (products.php)** → selects a drill → `cart` table
+* **User (checkout.php)** → confirms → `orders + order_items`
+* **Admin (orders.php)** → sees order → updates to "Shipped"
+* **User (my\_orders.php)** → sees status updated
+
+
+
+
+# 🛠️ Step-by-Step Development Roadmap
+
+---
+
+## **Phase 1 – Setup & Foundation**
+
+1. **Create Database** in MySQL (`hardware_tools`) using the schema we discussed.
+2. **Set up config** → `config/db.php` for database connection.
+3. **Setup project structure** (folders: `admin/`, `user/`, `assets/`, etc.).
+4. **Include system** → `includes/header.php`, `footer.php`, `navbar.php` for reusable UI.
+
+---
+
+## **Phase 2 – User Authentication**
+
+1. **Register (`register.php`)** → insert into `users`.
+2. **Login (`login.php`)** → validate credentials, create session.
+3. **Logout (`logout.php`)** → destroy session.
+4. **Profile (`profile.php`)** → allow update of user details.
+5. Add **role check** (user vs admin).
+
+👉 By now, users can create accounts and login.
+
+---
+
+## **Phase 3 – Admin Authentication**
+
+1. **Admin login (`admin/login.php`)** → secure access.
+2. **Admin dashboard (`admin/index.php`)** → show basic stats from DB.
+3. Setup **admin session check** (`auth.php`).
+
+---
+
+## **Phase 4 – Product & Category Management**
+
+1. **Admin: Categories (`categories.php`)** → CRUD (add/edit/delete categories).
+2. **Admin: Products (`products.php`, `add_product.php`, `edit_product.php`)** → CRUD products with category link.
+3. **Frontend: products.php** → show products to users.
+4. **Frontend: product\_detail.php?id=** → show single product.
+
+👉 Now you can **add products in admin and display them to users**.
+
+---
+
+## **Phase 5 – Cart & Checkout**
+
+1. **Cart (`cart.php`)** → user can add/remove/update products.
+
+   * Insert into `cart` table.
+2. **Checkout (`checkout.php`)** → confirm order.
+
+   * Insert into `orders` & `order_items`.
+   * Empty user’s `cart`.
+3. **Order Confirmation Page** → show success message.
+
+---
+
+## **Phase 6 – Orders & Payments**
+
+1. **User: My Orders (`my_orders.php`)** → show past orders.
+2. **User: Order Details (`order_detail.php`)** → track status.        merged in order.php only
+3. **Admin: Orders (`orders.php`)** → list orders.
+4. **Admin: Order Detail (`order_detail.php`)** → update status.
+5. **Payments (`payments` table)** → log COD / online payments.
+
+---
+
+## **Phase 7 – Contact & Messages**
+
+1. **User: Contact Us (`contact.php`)** → insert into `messages`.
+2. **Admin: Messages (`admin/messages.php`)** → view customer queries.
+
+---
+
+## **Phase 8 – Reports & Settings (Optional Advanced)**
+
+1. **Reports (`admin/reports.php`)** → sales by date, top products.
+2. **Settings (`admin/settings.php`)** → manage site logo, contact info.
+
+---
+
+## **Phase 9 – Polish & Security**
+
+1. **Protect pages** with sessions (only logged in users/admins can access).
+2. **Form validation & sanitization** (prevent SQL injection, XSS).
+3. **Hash passwords** (use `password_hash` in PHP).
+4. **Responsive frontend** (Bootstrap or Tailwind).
+5. **Friendly URLs** with `.htaccess` (e.g., `/product/hammer` instead of `product_detail.php?id=3`).
+
+---
+
+# ✅ Recommended Development Order
+
+1. **DB + Config setup**
+2. **User Auth (register/login/logout/profile)**
+3. **Admin Auth + Dashboard**
+4. **Category & Product CRUD (Admin)**
+5. **Product listing & detail (User)**
+6. **Cart & Checkout (User)**
+7. **Orders (User + Admin)**
+8. **Payments integration**
+9. **Contact + Messages system**
+10. **Reports + Settings**
+11. **UI/UX improvements & security hardening**
+
+Primary: Dark Blue #0A3D62
+
+Secondary: Light Blue #74B9FF
+
+Accent: Steel Gray #2F3542
+
+Neutral Background: Light Gray #F1F2F6
+
+Highlight/CTA: Orange #E17055
+
+
+

@@ -1,0 +1,18 @@
+1. Adding a discount logo on the user product photo side small black color circle and written the -(number)% , here we can calculate by minus the discount price and the original price and then their percentage
+
+2. If there are multiple options given then price range should be there for eg bulb so instead of add to cart , select options should be there where 3W is 200 and 5W is 300 and price we can range them like 200-300 so when the user select the particular option for eg 3W then 200 price will show 
+
+3. multiple image options 
+
+4. things to show on the product detail page
+1. Large photo with view photo when mouse pointer goes there 
+2. Title on the right with dark bold black heading
+3. then Price where original price and discounted price should be shown
+4. Description
+5. Delivering all over India
+6. options to choose
+7. Add to cart and also need to increase the number option like - 1 + near the add to cart
+8. Category should be shown
+9. Tags
+10. Sharing link
+11. on right side , recently product viewed should also be shown
